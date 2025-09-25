@@ -10,9 +10,11 @@ import Foundation
 import JellyfinAPI
 
 final class DownloadVideoPlayerManager: VideoPlayerManager {
+    var downloadTask: DownloadTask?
 
     init(downloadTask: DownloadTask) {
         super.init()
+        self.downloadTask = downloadTask
 
         guard let playbackURL = downloadTask.getMediaURL() else {
             logger.error("Download task does not have media url for item: \(downloadTask.item.displayTitle)")
@@ -41,7 +43,11 @@ final class DownloadVideoPlayerManager: VideoPlayerManager {
 
     override func sendPauseReport() {}
 
-    override func sendStopReport() {}
+    override func sendStopReport() {
+        // write to local path Item.json
+        self.downloadTask?.item.userData?.playbackPositionTicks = currentProgressHandler.seconds * 10_000_000
+        self.downloadTask?.saveMetadata()
+    }
 
     override func sendProgressReport() {}
 }

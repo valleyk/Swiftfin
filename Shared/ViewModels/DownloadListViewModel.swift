@@ -22,4 +22,12 @@ class DownloadListViewModel: ViewModel {
 
         items = downloadManager.downloadedItems()
     }
+
+    func reload() {
+        items = downloadManager.downloadedItems()
+    }
+
+    func deleteItem(_ item: DownloadTask) {
+        downloadManager.removeTaskContent(task: item)
+    }
 }

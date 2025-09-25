@@ -63,6 +63,9 @@ struct ServerCheckView: View {
                     let _ = router.root(\.mainTab)
                 }
             }
+            withAnimation(.linear(duration: 0.1)) {
+                let _ = router.root(\.mainTab)
+            }
         }
         .topBarTrailing {
 

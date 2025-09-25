@@ -19,6 +19,26 @@ extension BaseItemDto: Displayable {
     var displayTitle: String {
         name ?? L10n.unknown
     }
+
+    var displayTitleLocal: String {
+        var combined = ""
+        if let seriesName = seriesName {
+            combined += seriesName
+        }
+        if let seasonName = seasonName {
+            combined += seasonName
+        }
+        if let episodeTitle = episodeTitle {
+            combined += episodeTitle
+        }
+        if let indexNumber = indexNumber {
+            combined += " 第 \(indexNumber) 集"
+        }
+
+        combined += (name ?? .emptyDash)
+
+        return combined
+    }
 }
 
 extension BaseItemDto: LibraryIdentifiable {

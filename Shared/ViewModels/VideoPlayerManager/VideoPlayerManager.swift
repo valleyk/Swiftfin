@@ -236,6 +236,7 @@ class VideoPlayerManager: ViewModel {
 
             let request = Paths.reportPlaybackStopped(stopInfo)
             let _ = try await userSession.client.send(request)
+            // write to local path
         }
     }
 

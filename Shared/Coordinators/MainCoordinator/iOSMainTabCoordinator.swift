@@ -16,6 +16,7 @@ final class MainTabCoordinator: TabCoordinatable {
         \MainTabCoordinator.home,
         \MainTabCoordinator.search,
         \MainTabCoordinator.media,
+        \MainTabCoordinator.download,
     ])
 
     @Route(tabItem: makeHomeTab, onTapped: onHomeTapped)
@@ -24,6 +25,8 @@ final class MainTabCoordinator: TabCoordinatable {
     var search = makeSearch
     @Route(tabItem: makeMediaTab, onTapped: onMediaTapped)
     var media = makeMedia
+    @Route(tabItem: makeDownloadListTab)
+    var download = makeDownload
 
     func makeHome() -> NavigationViewCoordinator<HomeCoordinator> {
         NavigationViewCoordinator(HomeCoordinator())
@@ -61,6 +64,10 @@ final class MainTabCoordinator: TabCoordinatable {
         NavigationViewCoordinator(MediaCoordinator())
     }
 
+    func makeDownload() -> NavigationViewCoordinator<DownloadListCoordinator> {
+        NavigationViewCoordinator(DownloadListCoordinator())
+    }
+
     func onMediaTapped(isRepeat: Bool, coordinator: NavigationViewCoordinator<MediaCoordinator>) {
         if isRepeat {
             coordinator.child.popToRoot()
@@ -71,6 +78,12 @@ final class MainTabCoordinator: TabCoordinatable {
     func makeMediaTab(isActive: Bool) -> some View {
         Image(systemName: "rectangle.stack.fill")
         L10n.media.text
+    }
+
+    @ViewBuilder
+    func makeDownloadListTab(isActive: Bool) -> some View {
+        Image(systemName: "rectangle.stack.fill")
+        L10n.downloads.text
     }
 
     @ViewBuilder

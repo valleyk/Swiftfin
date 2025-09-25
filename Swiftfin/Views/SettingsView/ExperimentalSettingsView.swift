@@ -14,8 +14,17 @@ import SwiftUI
 
 struct ExperimentalSettingsView: View {
 
+    @Default(.Experimental.downloads)
+    private var enableDownloads
+
     var body: some View {
-        Form {}
-            .navigationTitle(L10n.experimental)
+        Form {
+            Section {
+                Toggle("enable download feature", isOn: $enableDownloads)
+            } header: {
+                Text("Video Player")
+            }
+        }
+        .navigationTitle(L10n.experimental)
     }
 }

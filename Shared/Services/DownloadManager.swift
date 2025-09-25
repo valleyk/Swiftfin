@@ -54,6 +54,7 @@ class DownloadManager: ObservableObject {
         task.download()
     }
 
+    // create a task from baseItem(jellyfin)
     func task(for item: BaseItemDto) -> DownloadTask? {
         if let currentlyDownloading = downloads.first(where: { $0.item == item }) {
             return currentlyDownloading
@@ -78,6 +79,22 @@ class DownloadManager: ObservableObject {
         downloads.removeAll(where: { $0.item == task.item })
     }
 
+    func removeTaskContent(task: DownloadTask) {
+        if let downloadPath = task.item.downloadFolder {
+            do {
+                let fileManager = FileManager.default
+                print(downloadPath)
+                try fileManager.removeItem(at: downloadPath)
+                logger.trace("delete task: \(task.item.name ?? "")")
+            } catch {
+                logger.error("Unable to delete directory: \(error.localizedDescription)")
+            }
+        } else {
+            logger.error("Invalid download folder path.")
+        }
+    }
+
+    // get downloaded items from local storge file
     func downloadedItems() -> [DownloadTask] {
         do {
             let downloadContents = try FileManager.default.contentsOfDirectory(atPath: URL.downloads.path)
@@ -89,6 +106,7 @@ class DownloadManager: ObservableObject {
         }
     }
 
+    // pase the download id to a downloadTask
     private func parseDownloadItem(with id: String) -> DownloadTask? {
 
         let itemMetadataFile = URL.downloads

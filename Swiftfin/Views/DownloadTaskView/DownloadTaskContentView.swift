@@ -86,18 +86,33 @@ extension DownloadTaskView {
                                 .padding(.horizontal)
                         }
                     case .complete:
-                        PrimaryButton(title: L10n.play)
-                            .onSelect {
-                                if Defaults[.VideoPlayer.videoPlayerType] == .swiftfin {
-                                    router.dismissCoordinator {
-                                        mainCoordinator.route(to: \.videoPlayer, DownloadVideoPlayerManager(downloadTask: downloadTask))
+                        VStack {
+                            // this funcion has been replaced by right slide
+//                            PrimaryButton(title: L10n.remove)
+//                                .onSelect {
+//
+//                                    // todo
+//                                    // 1.remove from downloadList's viewModel.item
+//                                    // 2.remove from local file
+//                                    downloadManager.removeTaskContent(task: downloadTask)
+//                                    router.dismissCoordinator()
+//                                    // this func is mean to remove task which was downloading
+//                                    // downloadManager.remove(task: downloadTask)
+//                                }
+
+                            PrimaryButton(title: L10n.play)
+                                .onSelect {
+                                    if Defaults[.VideoPlayer.videoPlayerType] == .swiftfin {
+                                        router.dismissCoordinator {
+                                            mainCoordinator.route(to: \.videoPlayer, DownloadVideoPlayerManager(downloadTask: downloadTask))
+                                        }
+                                    } else {
+                                        isPresentingVideoPlayerTypeError = true
                                     }
-                                } else {
-                                    isPresentingVideoPlayerTypeError = true
                                 }
-                            }
-                            .frame(maxWidth: 300)
-                            .frame(height: 50)
+                                .frame(maxWidth: 300)
+                                .frame(height: 50)
+                        }
                     }
                 }
 

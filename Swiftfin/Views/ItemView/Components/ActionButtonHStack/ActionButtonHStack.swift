@@ -26,6 +26,9 @@ extension ItemView {
         @ObservedObject
         private var viewModel: ItemViewModel
 
+        @EnvironmentObject
+        private var router: ItemCoordinator.Router
+
         private let equalSpacing: Bool
 
         // MARK: - Has Trailers
@@ -120,6 +123,20 @@ extension ItemView {
                     .if(equalSpacing) { view in
                         view.frame(maxWidth: .infinity)
                     }
+                }
+
+                if viewModel.item.type == .movie ||
+                    viewModel.item.type == .episode
+                {
+                    DownloadTaskButton(item: viewModel.item)
+                        .onSelect { task in
+                            router.route(to: \.downloadTask, task)
+                        }
+                        .buttonStyle(.plain)
+                        .frame(width: 25, height: 25)
+                        .if(equalSpacing) { view in
+                            view.frame(maxWidth: .infinity)
+                        }
                 }
             }
         }

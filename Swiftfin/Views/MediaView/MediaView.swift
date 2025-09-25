@@ -81,6 +81,8 @@ struct MediaView: View {
                 errorView(with: error)
             case .initial, .refreshing:
                 DelayedProgressView()
+            case .offlineContent:
+                DownloadListView(viewModel: .init())
             }
         }
         .animation(.linear(duration: 0.1), value: viewModel.state)

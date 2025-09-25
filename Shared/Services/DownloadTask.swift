@@ -48,7 +48,7 @@ class DownloadTask: NSObject, ObservableObject {
 
     private var downloadTask: Task<Void, Never>?
 
-    let item: BaseItemDto
+    var item: BaseItemDto
 
     var imagesFolder: URL? {
         item.downloadFolder?.appendingPathComponent("Images")
@@ -211,7 +211,7 @@ class DownloadTask: NSObject, ObservableObject {
         }
     }
 
-    private func saveMetadata() {
+    public func saveMetadata() {
         guard let metadataFolder else { return }
 
         let jsonEncoder = JSONEncoder()

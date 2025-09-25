@@ -17,7 +17,7 @@ import VLCUI
 final class VideoPlayerViewModel: ViewModel {
 
     let playbackURL: URL
-    let item: BaseItemDto
+    var item: BaseItemDto
     let mediaSource: MediaSourceInfo
     let playSessionID: String
     let videoStreams: [MediaStream]
@@ -66,8 +66,10 @@ final class VideoPlayerViewModel: ViewModel {
         let configuration = VLCVideoPlayer.Configuration(url: playbackURL)
         configuration.autoPlay = true
         configuration.startTime = .seconds(max(0, item.startTimeSeconds - Defaults[.VideoPlayer.resumeOffset]))
-        if self.audioStreams[0].path != nil {
-            configuration.audioIndex = .absolute(selectedAudioStreamIndex)
+        if self.audioStreams.isNotEmpty {
+            if self.audioStreams[0].path != nil {
+                configuration.audioIndex = .absolute(selectedAudioStreamIndex)
+            }
         }
         configuration.subtitleIndex = .absolute(selectedSubtitleStreamIndex)
         configuration.subtitleSize = .absolute(Defaults[.VideoPlayer.Subtitle.subtitleSize])
@@ -104,16 +106,21 @@ final class VideoPlayerViewModel: ViewModel {
         self.playSessionID = playSessionID
         self.playbackURL = playbackURL
 
-        guard let mediaStreams = mediaSource.mediaStreams else {
-            fatalError("Media source does not have any streams")
+        if self.playbackURL.isFileURL {
+            self.videoStreams = []
+            self.audioStreams = []
+            self.subtitleStreams = []
+        } else {
+            guard let mediaStreams = mediaSource.mediaStreams else {
+                fatalError("Media source does not have any streams")
+            }
+
+            let adjustedStreams = mediaStreams.adjustedTrackIndexes(for: playMethod, selectedAudioStreamIndex: selectedAudioStreamIndex)
+
+            self.videoStreams = adjustedStreams.filter { $0.type == MediaStreamType.video }
+            self.audioStreams = adjustedStreams.filter { $0.type == MediaStreamType.audio }
+            self.subtitleStreams = adjustedStreams.filter { $0.type == MediaStreamType.subtitle }
         }
-
-        let adjustedStreams = mediaStreams.adjustedTrackIndexes(for: playMethod, selectedAudioStreamIndex: selectedAudioStreamIndex)
-
-        self.videoStreams = adjustedStreams.filter { $0.type == MediaStreamType.video }
-        self.audioStreams = adjustedStreams.filter { $0.type == MediaStreamType.audio }
-        self.subtitleStreams = adjustedStreams.filter { $0.type == MediaStreamType.subtitle }
-
         self.selectedAudioStreamIndex = selectedAudioStreamIndex
         self.selectedSubtitleStreamIndex = selectedSubtitleStreamIndex
         self.chapters = chapters
